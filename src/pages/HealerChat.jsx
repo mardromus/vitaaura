@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Mic, Sparkles, Leaf, Zap, Heart, Trash2 } from 'lucide-react';
+import { Send, Mic, Sparkles, Leaf, Zap, Heart, Trash2, Volume2, VolumeX, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { saveChatSession, getChatSession, deleteChatSession } from '../services/firestoreService';
 import './HealerChat.css';
@@ -22,7 +22,11 @@ export default function HealerChat() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadingChat, setLoadingChat] = useState(true);
-  const chatEndRef = useRef(null);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const messagesContainerRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   // Load chat from Firestore
   useEffect(() => {
@@ -48,7 +52,9 @@ export default function HealerChat() {
   };
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
   }, [messages, loading]);
 
   const switchPersona = (p) => {
@@ -70,6 +76,57 @@ export default function HealerChat() {
     setMessages(fresh);
   };
 
+  const playAudio = async (text, personaId) => {
+    if (!voiceEnabled) return;
+    const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
+    if (!apiKey) return;
+    
+    setIsSpeaking(true);
+    let voiceId = 'EXAVITQu4vr4xnSDxMaL'; // Default: Bella (Maya)
+    if (personaId === 'ayurvedic') voiceId = 'pNInz6obbfDQGcgMyIGb'; // Adam (Dr. Vaidya)
+    if (personaId === 'coach') voiceId = 'ErXwobaYiN019PkySvjV'; // Antoni (Alex)
+
+    try {
+      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+        method: 'POST',
+        headers: { 'Accept': 'audio/mpeg', 'xi-api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, model_id: 'eleven_monolingual_v1', voice_settings: { stability: 0.5, similarity_boost: 0.5 } })
+      });
+      if (!response.ok) throw new Error('TTS failed');
+      const blob = await response.blob();
+      const audio = new Audio(URL.createObjectURL(blob));
+      audio.onended = () => setIsSpeaking(false);
+      audio.play();
+    } catch (err) {
+      console.error('ElevenLabs error:', err);
+      setIsSpeaking(false);
+    }
+  };
+
+  const toggleRecording = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Your browser does not support Speech Recognition.");
+      return;
+    }
+    if (isRecording && recognitionRef.current) {
+      recognitionRef.current.stop();
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognitionRef.current = recognition;
+    recognition.onstart = () => setIsRecording(true);
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(transcript);
+    };
+    recognition.onerror = () => setIsRecording(false);
+    recognition.onend = () => setIsRecording(false);
+    recognition.start();
+  };
+
   const sendMessage = async (text) => {
     const userMsg = text || input.trim();
     if (!userMsg || loading) return;
@@ -87,6 +144,7 @@ export default function HealerChat() {
         setMessages(final);
         await persistMessages(final);
         setLoading(false);
+        if (voiceEnabled) playAudio(fallback, activePersona.id);
         return;
       }
 
@@ -125,6 +183,7 @@ export default function HealerChat() {
       const final = [...newMessages, { role: 'assistant', content: reply }];
       setMessages(final);
       await persistMessages(final);
+      if (voiceEnabled) playAudio(reply, activePersona.id);
     } catch (err) {
       console.error('Chat error:', err);
       const final = [...newMessages, { role: 'assistant', content: 'Connection issue. Please check your internet and try again.' }];
@@ -163,12 +222,19 @@ export default function HealerChat() {
 
       <div className="healer__main">
         <div className="healer__header" style={{ '--hc': activePersona.color }}>
-          <div className="healer__header-avatar"><activePersona.icon size={20} /></div>
+          <div className="healer__header-avatar">
+            <activePersona.icon size={20} />
+            {isSpeaking && <span className="healer__speaking-indicator" />}
+          </div>
           <div><div className="healer__header-name">{activePersona.name}</div><div className="healer__header-role">{activePersona.role}</div></div>
-          <div className="healer__header-status">● Online</div>
+          <div style={{ flex: 1 }} />
+          <button className={`btn btn-sm ${voiceEnabled ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setVoiceEnabled(!voiceEnabled)} style={{ padding: '0.25rem 0.75rem' }}>
+            {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />} 
+            <span style={{ marginLeft: '0.5rem', fontSize: '0.85rem' }}>{voiceEnabled ? 'Voice ON' : 'Voice OFF'}</span>
+          </button>
         </div>
 
-        <div className="healer__messages">
+        <div className="healer__messages" ref={messagesContainerRef}>
           {loadingChat ? (
             <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--clr-text-dim)' }}>Loading conversation...</div>
           ) : messages.map((m, i) => (
@@ -183,12 +249,14 @@ export default function HealerChat() {
               <div className="healer__msg-bubble healer__typing"><span /><span /><span /></div>
             </div>
           )}
-          <div ref={chatEndRef} />
         </div>
 
         <div className="healer__input-area">
           <div className="healer__input-wrap">
-            <input ref={null} type="text" value={input} onChange={(e) => setInput(e.target.value)}
+            <button className={`healer__mic-btn ${isRecording ? 'healer__mic-btn--recording' : ''}`} onClick={toggleRecording} title="Push to talk">
+              <Mic size={18} />
+            </button>
+            <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown} placeholder={`Ask ${activePersona.name} anything...`} className="healer__input" />
             <button className="healer__input-btn healer__send-btn" onClick={() => sendMessage()} disabled={!input.trim() || loading}>
               <Send size={18} />

@@ -15,6 +15,7 @@ const authLinks = [
   { path: '/assessment', label: 'Assessment' },
   { path: '/dashboard', label: 'Dashboard' },
   { path: '/healer', label: 'AI Healer' },
+  { path: '/recommendations', label: 'Recommendations' },
 ];
 
 export default function Navbar() {

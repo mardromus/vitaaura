@@ -17,7 +17,7 @@ export default function Assessment() {
   const [completed, setCompleted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState(null);
-  const { currentUser } = useAuth();
+  const { currentUser, fetchUserProfile } = useAuth();
 
   const question = quizQuestions[currentQ];
   const progress = ((currentQ + 1) / quizQuestions.length) * 100;
@@ -66,6 +66,7 @@ export default function Assessment() {
         try {
           const results = computeResults();
           const id = await saveAssessment(currentUser.uid, answers, sliderVals, results);
+          await fetchUserProfile(currentUser.uid); // Refresh context!
           setSavedId(id);
         } catch (err) {
           console.error('Failed to save assessment:', err);

@@ -1,6 +1,6 @@
 import {
   collection, doc, addDoc, setDoc, getDoc, getDocs, updateDoc, deleteDoc,
-  query, where, orderBy, limit, serverTimestamp, Timestamp
+  query, where, orderBy, limit
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
@@ -12,7 +12,7 @@ export async function getUserProfile(uid) {
 }
 
 export async function updateUserProfile(uid, data) {
-  await updateDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp() });
+  await updateDoc(doc(db, 'users', uid), { ...data, updatedAt: new Date().toISOString() });
 }
 
 // ==================== ASSESSMENTS ====================
@@ -20,7 +20,7 @@ export async function updateUserProfile(uid, data) {
 export async function saveAssessment(uid, answers, sliderValues, results) {
   const docRef = await addDoc(collection(db, 'assessments'), {
     userId: uid,
-    createdAt: serverTimestamp(),
+    createdAt: new Date().toISOString(),
     answers,
     sliderValues,
     results,
@@ -28,7 +28,7 @@ export async function saveAssessment(uid, answers, sliderValues, results) {
   // Update user's dominant dosha
   await updateDoc(doc(db, 'users', uid), {
     dominantDosha: results.dominant,
-    lastAssessmentDate: serverTimestamp(),
+    lastAssessmentDate: new Date().toISOString(),
   });
   return docRef.id;
 }
@@ -36,12 +36,13 @@ export async function saveAssessment(uid, answers, sliderValues, results) {
 export async function getUserAssessments(uid, maxResults = 20) {
   const q = query(
     collection(db, 'assessments'),
-    where('userId', '==', uid),
-    orderBy('createdAt', 'desc'),
-    limit(maxResults)
+    where('userId', '==', uid)
   );
   const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  // Sort client-side (newest first) to avoid needing a composite index
+  results.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  return results.slice(0, maxResults);
 }
 
 export async function getLatestAssessment(uid) {
@@ -56,7 +57,7 @@ export async function saveBooking(uid, bookingData) {
     userId: uid,
     ...bookingData,
     status: 'confirmed',
-    createdAt: serverTimestamp(),
+    createdAt: new Date().toISOString(),
   });
   return docRef.id;
 }
@@ -64,11 +65,12 @@ export async function saveBooking(uid, bookingData) {
 export async function getUserBookings(uid) {
   const q = query(
     collection(db, 'bookings'),
-    where('userId', '==', uid),
-    orderBy('createdAt', 'desc')
+    where('userId', '==', uid)
   );
   const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  results.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  return results;
 }
 
 export async function cancelBooking(bookingId) {
@@ -81,27 +83,27 @@ export async function saveChatSession(uid, persona, messages) {
   const q = query(
     collection(db, 'chatHistory'),
     where('userId', '==', uid),
-    where('persona', '==', persona),
-    orderBy('updatedAt', 'desc'),
-    limit(1)
+    where('persona', '==', persona)
   );
   const snap = await getDocs(q);
+  // Find latest by sorting client-side
+  const sorted = snap.docs.sort((a, b) => (b.data().updatedAt || '').localeCompare(a.data().updatedAt || ''));
 
-  if (snap.docs.length > 0) {
+  if (sorted.length > 0) {
     // Update existing session
-    await updateDoc(doc(db, 'chatHistory', snap.docs[0].id), {
+    await updateDoc(doc(db, 'chatHistory', sorted[0].id), {
       messages,
-      updatedAt: serverTimestamp(),
+      updatedAt: new Date().toISOString(),
     });
-    return snap.docs[0].id;
+    return sorted[0].id;
   } else {
     // Create new session
     const docRef = await addDoc(collection(db, 'chatHistory'), {
       userId: uid,
       persona,
       messages,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     });
     return docRef.id;
   }
@@ -111,13 +113,12 @@ export async function getChatSession(uid, persona) {
   const q = query(
     collection(db, 'chatHistory'),
     where('userId', '==', uid),
-    where('persona', '==', persona),
-    orderBy('updatedAt', 'desc'),
-    limit(1)
+    where('persona', '==', persona)
   );
   const snap = await getDocs(q);
-  if (snap.docs.length > 0) {
-    return { id: snap.docs[0].id, ...snap.docs[0].data() };
+  const sorted = snap.docs.sort((a, b) => (b.data().updatedAt || '').localeCompare(a.data().updatedAt || ''));
+  if (sorted.length > 0) {
+    return { id: sorted[0].id, ...sorted[0].data() };
   }
   return null;
 }
@@ -125,11 +126,12 @@ export async function getChatSession(uid, persona) {
 export async function getAllChatSessions(uid) {
   const q = query(
     collection(db, 'chatHistory'),
-    where('userId', '==', uid),
-    orderBy('updatedAt', 'desc')
+    where('userId', '==', uid)
   );
   const snap = await getDocs(q);
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const results = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  results.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  return results;
 }
 
 export async function deleteChatSession(sessionId) {
@@ -143,11 +145,28 @@ export async function saveRoutineProgress(uid, date, completedTasks) {
     userId: uid,
     date,
     completedTasks,
-    updatedAt: serverTimestamp(),
+    updatedAt: new Date().toISOString(),
   });
 }
 
 export async function getRoutineProgress(uid, date) {
   const snap = await getDoc(doc(db, 'routineProgress', `${uid}_${date}`));
   return snap.exists() ? snap.data().completedTasks : [];
+}
+
+export async function getRoutineHistory(uid, days = 7) {
+  const history = [];
+  const now = new Date();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    const snap = await getDoc(doc(db, 'routineProgress', `${uid}_${dateStr}`));
+    history.push({
+      date: dateStr,
+      label: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+      completedTasks: snap.exists() ? snap.data().completedTasks : [],
+    });
+  }
+  return history;
 }

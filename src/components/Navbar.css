@@ -9,7 +9,7 @@
 }
 
 .navbar--scrolled {
-  background: rgba(5, 10, 20, 0.85);
+  background: rgba(14, 10, 7, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--glass-border);
@@ -199,7 +199,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 0.5rem;
-    background: rgba(5, 10, 20, 0.97);
+    background: rgba(14, 10, 7, 0.97);
     backdrop-filter: blur(30px);
     transform: translateX(100%);
     transition: transform 0.35s ease;

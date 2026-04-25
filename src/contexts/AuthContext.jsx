@@ -7,7 +7,7 @@ import {
   onAuthStateChanged,
   updateProfile,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../firebase';
 
 const AuthContext = createContext();
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
     await setDoc(doc(db, 'users', cred.user.uid), {
       name: fullName,
       email,
-      createdAt: serverTimestamp(),
+      createdAt: new Date().toISOString(),
       age: null,
       healthGoals: '',
       dominantDosha: null,
@@ -51,7 +51,7 @@ export function AuthProvider({ children }) {
       await setDoc(doc(db, 'users', cred.user.uid), {
         name: cred.user.displayName || 'User',
         email: cred.user.email,
-        createdAt: serverTimestamp(),
+        createdAt: new Date().toISOString(),
         age: null,
         healthGoals: '',
         dominantDosha: null,
