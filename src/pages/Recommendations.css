@@ -1,0 +1,16 @@
+.recs { padding: 2rem 0 4rem; position: relative; }
+.recs__list { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+
+.recs__category { overflow: hidden; }
+.recs__cat-header { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1.25rem 1.5rem; cursor: pointer; color: var(--clr-text-primary); }
+.recs__cat-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: color-mix(in srgb, var(--rc) 15%, transparent); color: var(--rc); flex-shrink: 0; }
+.recs__cat-header h2 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; flex: 1; text-align: left; }
+.recs__cat-count { font-size: var(--fs-xs); color: var(--clr-text-dim); }
+.recs__cat-header svg:last-child { color: var(--clr-text-dim); }
+
+.recs__items { padding: 0 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; animation: fadeUp 0.3s ease; }
+.recs__item { padding: 1.25rem; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.recs__item h3 { font-family: var(--font-display); font-weight: 600; margin-bottom: 0.35rem; }
+.recs__item p { font-size: var(--fs-sm); color: var(--clr-text-dim); line-height: 1.6; margin-bottom: 0.75rem; }
+.recs__item-meta { display: flex; align-items: center; gap: 0.75rem; }
+.recs__item-time { display: flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--clr-text-dim); }

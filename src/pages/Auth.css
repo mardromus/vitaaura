@@ -1,0 +1,140 @@
+.auth {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2.5rem;
+  text-align: center;
+}
+
+.auth__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth__card h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.auth__card > p {
+  font-size: var(--fs-sm);
+  color: var(--clr-text-dim);
+  margin-bottom: 2rem;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.auth__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.auth__options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-xs);
+}
+
+.auth__options a {
+  color: var(--clr-primary-light);
+}
+
+.auth__remember {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--fs-xs);
+  color: var(--clr-text-dim);
+  cursor: pointer;
+}
+
+.auth__remember a {
+  color: var(--clr-primary-light);
+}
+
+.auth__divider {
+  position: relative;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.auth__divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--glass-border);
+}
+
+.auth__divider span {
+  position: relative;
+  padding: 0 1rem;
+  background: var(--clr-bg-secondary);
+  font-size: var(--fs-xs);
+  color: var(--clr-text-muted);
+}
+
+.auth__social {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.auth__switch {
+  margin-top: 1.5rem;
+  font-size: var(--fs-sm);
+  color: var(--clr-text-dim);
+}
+
+.auth__switch a {
+  color: var(--clr-primary-light);
+  font-weight: 500;
+}
+
+.auth__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-md);
+  color: #FCA5A5;
+  font-size: var(--fs-sm);
+  text-align: left;
+  margin-bottom: 0.5rem;
+}
+
+.auth__error svg {
+  flex-shrink: 0;
+  color: var(--clr-error);
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
