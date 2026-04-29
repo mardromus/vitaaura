@@ -1,12 +1,32 @@
 import { Link } from 'react-router-dom';
 import { User, Building2, Check, ArrowRight, BarChart3, Users, Trophy, Target, TrendingUp, Sparkles } from 'lucide-react';
 import ScrollReveal from '../components/ScrollReveal';
+import { useLanguage } from '../contexts/LanguageContext';
 import './Services.css';
 
-const individualFeatures = ['Full bioenergetic body scan', 'Personalized dosha analysis', 'AI-generated wellness plan', 'Monthly progress tracking', 'AI Healer chat access', 'Acupressure point mapping'];
-const orgFeatures = ['Organization-wide Wellness Index', 'Department-level analytics', 'Team challenges & leaderboards', 'Executive wellness reports', 'Custom survey deployment', 'Dedicated account manager'];
+const INDIVIDUAL_KEYS = [
+  'services.feature.scan',
+  'services.feature.dosha',
+  'services.feature.plan',
+  'services.feature.tracking',
+  'services.feature.chat',
+  'services.feature.acupressure',
+];
+
+const ORG_KEYS = [
+  'services.feature.orgIndex',
+  'services.feature.dept',
+  'services.feature.challenges',
+  'services.feature.reports',
+  'services.feature.survey',
+  'services.feature.manager',
+];
+
+const WI_ICONS = [BarChart3, Users, Trophy, Target, TrendingUp, Sparkles];
 
 export default function Services() {
+  const { t } = useLanguage();
+
   return (
     <div className="services">
       <section className="section" style={{ paddingTop: '4rem' }}>
@@ -14,11 +34,12 @@ export default function Services() {
         <div className="container" style={{ position: 'relative', zIndex: 1 }}>
           <ScrollReveal>
             <div className="section-header">
-              <span className="section-label">Services</span>
+              <span className="section-label">{t('services.hero.label')}</span>
               <h1 className="section-title" style={{ fontSize: 'var(--fs-6xl)' }}>
-                Wellness Solutions for <span className="text-gradient">Every Scale</span>
+                {t('services.hero.titleStart')}
+                <span className="text-gradient">{t('services.hero.titleAccent')}</span>
               </h1>
-              <p className="section-subtitle">From individual health optimization to organization-wide wellness programs, we have you covered.</p>
+              <p className="section-subtitle">{t('services.hero.subtitle')}</p>
             </div>
           </ScrollReveal>
 
@@ -26,26 +47,40 @@ export default function Services() {
             <ScrollReveal>
               <div className="tier-card glass">
                 <div className="tier-card__icon" style={{ background: 'var(--clr-primary-subtle)', color: 'var(--clr-primary-light)' }}><User size={28} /></div>
-                <h2>Individual Wellness</h2>
-                <p className="tier-card__desc">Personalized holistic assessment with in-person energy scan and AI-driven recommendations.</p>
-                <div className="tier-card__price"><span className="tier-card__amount">$149</span><span className="tier-card__period">/assessment</span></div>
+                <h2>{t('services.individual.title')}</h2>
+                <p className="tier-card__desc">{t('services.individual.desc')}</p>
+                <div className="tier-card__price">
+                  <span className="tier-card__amount">{t('services.individual.amount')}</span>
+                  <span className="tier-card__period">{t('services.individual.priceNote')}</span>
+                </div>
                 <ul className="tier-card__features">
-                  {individualFeatures.map((f, i) => <li key={i}><Check size={16} /> {f}</li>)}
+                  {INDIVIDUAL_KEYS.map((key, i) => (
+                    <li key={i}><Check size={16} /> {t(key)}</li>
+                  ))}
                 </ul>
-                <Link to="/assessment" className="btn btn-primary" style={{ width: '100%' }}>Start Assessment <ArrowRight size={18} /></Link>
+                <Link to="/assessment" className="btn btn-primary" style={{ width: '100%' }}>
+                  {t('services.individual.cta')} <ArrowRight size={18} />
+                </Link>
               </div>
             </ScrollReveal>
             <ScrollReveal delay={150}>
               <div className="tier-card tier-card--featured glass">
-                <div className="tier-card__badge">Most Popular</div>
+                <div className="tier-card__badge">{t('services.org.badge')}</div>
                 <div className="tier-card__icon" style={{ background: 'rgba(245,158,11,0.1)', color: 'var(--clr-secondary)' }}><Building2 size={28} /></div>
-                <h2>Organization Wellness</h2>
-                <p className="tier-card__desc">Comprehensive wellness index for teams, departments, and entire organizations.</p>
-                <div className="tier-card__price"><span className="tier-card__amount">Custom</span><span className="tier-card__period">pricing</span></div>
+                <h2>{t('services.org.title')}</h2>
+                <p className="tier-card__desc">{t('services.org.desc')}</p>
+                <div className="tier-card__price">
+                  <span className="tier-card__amount">{t('services.org.price')}</span>
+                  <span className="tier-card__period">{t('services.org.priceNote')}</span>
+                </div>
                 <ul className="tier-card__features">
-                  {orgFeatures.map((f, i) => <li key={i}><Check size={16} /> {f}</li>)}
+                  {ORG_KEYS.map((key, i) => (
+                    <li key={i}><Check size={16} /> {t(key)}</li>
+                  ))}
                 </ul>
-                <Link to="/booking" className="btn btn-glow" style={{ width: '100%' }}>Contact Sales <ArrowRight size={18} /></Link>
+                <Link to="/booking" className="btn btn-glow" style={{ width: '100%' }}>
+                  {t('services.org.cta')} <ArrowRight size={18} />
+                </Link>
               </div>
             </ScrollReveal>
           </div>
@@ -57,25 +92,21 @@ export default function Services() {
         <div className="container">
           <ScrollReveal>
             <div className="section-header">
-              <span className="section-label">For Organizations</span>
-              <h2 className="section-title">The <span className="text-gradient">Wellness Index</span></h2>
-              <p className="section-subtitle">Quantify your organization's health with a single, actionable metric.</p>
+              <span className="section-label">{t('services.wi.label')}</span>
+              <h2 className="section-title">
+                {t('services.wi.titleStart')}
+                <span className="text-gradient">{t('services.wi.titleAccent')}</span>
+              </h2>
+              <p className="section-subtitle">{t('services.wi.subtitle')}</p>
             </div>
           </ScrollReveal>
           <div className="wi__grid">
-            {[
-              { icon: BarChart3, title: 'Aggregate Insights', desc: 'See organization-wide wellness scores with department breakdowns and trend analysis.' },
-              { icon: Users, title: 'Team Analytics', desc: 'Compare wellness across teams, identify at-risk groups, and allocate resources effectively.' },
-              { icon: Trophy, title: 'Gamification', desc: 'Team challenges, leaderboards, and wellness streaks to boost engagement and participation.' },
-              { icon: Target, title: 'Goal Tracking', desc: 'Set organizational wellness targets and track progress with real-time dashboards.' },
-              { icon: TrendingUp, title: 'ROI Measurement', desc: 'Correlate wellness improvements with productivity, absenteeism, and satisfaction metrics.' },
-              { icon: Sparkles, title: 'AI Recommendations', desc: 'AI-powered suggestions for policies, programs, and interventions based on your data.' },
-            ].map((item, i) => (
+            {WI_ICONS.map((Icon, i) => (
               <ScrollReveal key={i} delay={i * 80}>
                 <div className="wi-card glass">
-                  <item.icon size={24} className="wi-card__icon" />
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
+                  <Icon size={24} className="wi-card__icon" />
+                  <h3>{t(`services.wi.i${i}.title`)}</h3>
+                  <p>{t(`services.wi.i${i}.desc`)}</p>
                 </div>
               </ScrollReveal>
             ))}

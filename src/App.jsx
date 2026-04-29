@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
@@ -61,15 +62,17 @@ function AnimatedRoutes() {
 
 export default function App() {
   return (
-    <Router>
-      <ScrollToTop />
-      <AuthProvider>
-        <Navbar />
-        <main className="main-content">
-          <AnimatedRoutes />
-        </main>
-        <Footer />
-      </AuthProvider>
-    </Router>
+    <LanguageProvider>
+      <Router>
+        <ScrollToTop />
+        <AuthProvider>
+          <Navbar />
+          <main className="main-content">
+            <AnimatedRoutes />
+          </main>
+          <Footer />
+        </AuthProvider>
+      </Router>
+    </LanguageProvider>
   );
 }

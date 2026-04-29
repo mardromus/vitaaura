@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Clock, ArrowRight } from 'lucide-react';
 import { blogPosts, blogCategories } from '../data/blogPosts';
+import { resolveBlogPost } from '../data/resolveBlogPost';
+import { useLanguage } from '../contexts/LanguageContext';
 import ScrollReveal from '../components/ScrollReveal';
 import './Blog.css';
 
 export default function Blog() {
+  const { locale, t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filtered = blogPosts.filter(p => {
-    const matchCat = activeCategory === 'All' || p.category === activeCategory;
-    const matchSearch = p.title.toLowerCase().includes(searchQuery.toLowerCase()) || p.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+  const localizedPosts = useMemo(() => blogPosts.map((p) => resolveBlogPost(p, locale)), [locale]);
+
+  const filtered = localizedPosts.filter((p) => {
+    const original = blogPosts.find((bp) => bp.slug === p.slug);
+    const matchCat = activeCategory === 'All' || (original && original.category === activeCategory);
+    const matchSearch =
+      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
     return matchCat && matchSearch;
   });
 
@@ -21,21 +29,24 @@ export default function Blog() {
       <div className="container" style={{ position: 'relative', zIndex: 1 }}>
         <ScrollReveal>
           <div className="section-header" style={{ paddingTop: '2rem' }}>
-            <span className="section-label">Knowledge Hub</span>
-            <h1 className="section-title">Wellness <span className="text-gradient">Insights</span></h1>
-            <p className="section-subtitle">Expert-curated articles on Ayurveda, energy medicine, nutrition, and mindfulness.</p>
+            <span className="section-label">{t('blog.hero.label')}</span>
+            <h1 className="section-title">
+              {t('blog.hero.titleStart')}
+              <span className="text-gradient">{t('blog.hero.titleAccent')}</span>
+            </h1>
+            <p className="section-subtitle">{t('blog.hero.subtitle')}</p>
           </div>
         </ScrollReveal>
 
         <div className="blog__controls">
           <div className="blog__search">
             <Search size={16} />
-            <input type="text" placeholder="Search articles..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            <input type="text" placeholder={t('blog.search.placeholder')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
           <div className="blog__categories">
-            {blogCategories.map(c => (
-              <button key={c} className={`blog__cat ${activeCategory === c ? 'blog__cat--active' : ''}`}
-                onClick={() => setActiveCategory(c)}>{c}</button>
+            {blogCategories.map((c) => (
+              <button key={c} type="button" className={`blog__cat ${activeCategory === c ? 'blog__cat--active' : ''}`}
+                onClick={() => setActiveCategory(c)}>{t(`blog.cat.${c}`)}</button>
             ))}
           </div>
         </div>
@@ -43,14 +54,14 @@ export default function Blog() {
         {filtered.length > 0 && (
           <ScrollReveal>
             <Link to={`/blog/${filtered[0].slug}`} className="blog__featured glass">
-              <div className="blog__featured-img" style={{ background: `linear-gradient(135deg, rgba(13,147,115,0.3), rgba(34,211,238,0.2))` }}>
+              <div className="blog__featured-img" style={{ background: 'linear-gradient(135deg, rgba(13,147,115,0.3), rgba(34,211,238,0.2))' }}>
                 <span className="badge badge-primary">{filtered[0].category}</span>
               </div>
               <div className="blog__featured-content">
                 <h2>{filtered[0].title}</h2>
                 <p>{filtered[0].excerpt}</p>
                 <div className="blog__meta"><Clock size={14} /> {filtered[0].readTime} · {filtered[0].date}</div>
-                <span className="blog__read-more">Read Article <ArrowRight size={16} /></span>
+                <span className="blog__read-more">{t('btn.readArticle')} <ArrowRight size={16} /></span>
               </div>
             </Link>
           </ScrollReveal>

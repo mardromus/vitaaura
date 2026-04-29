@@ -1,0 +1,104 @@
+.lang-switcher {
+  position: relative;
+  z-index: 11;
+}
+
+.lang-switcher__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 235, 200, 0.06);
+  color: var(--clr-text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.lang-switcher__btn:hover {
+  background: var(--glass-bg-hover);
+  color: var(--clr-text-primary);
+  border-color: var(--glass-border-hover);
+}
+
+.lang-switcher__icon {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.lang-switcher__short {
+  min-width: 1.5rem;
+  text-align: left;
+}
+
+.lang-switcher__chevron {
+  color: var(--clr-text-dim);
+  transition: transform 0.2s ease;
+}
+
+.lang-switcher__chevron--open {
+  transform: rotate(180deg);
+}
+
+.lang-switcher__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  min-width: 160px;
+  animation: fadeDown 0.2s ease;
+  z-index: 120;
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lang-switcher__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--clr-text-secondary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.lang-switcher__option:hover {
+  background: var(--glass-bg-hover);
+  color: var(--clr-text-primary);
+}
+
+.lang-switcher__option--active {
+  color: var(--clr-primary-light);
+}
+
+.lang-switcher__option-short {
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  opacity: 0.85;
+  min-width: 1.75rem;
+}
+
+.lang-switcher__option-label {
+  flex: 1;
+}
