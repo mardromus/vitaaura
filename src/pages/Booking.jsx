@@ -8,9 +8,9 @@ import ScrollReveal from '../components/ScrollReveal';
 import './Booking.css';
 
 const SERVICES_META = [
-  { id: 'full', duration: '60 min', price: '$149' },
-  { id: 'focused', duration: '30 min', price: '$89' },
-  { id: 'followup', duration: '45 min', price: '$79' },
+  { id: 'full', duration: '60 min', price: '₹12,499' },
+  { id: 'focused', duration: '30 min', price: '₹7,499' },
+  { id: 'followup', duration: '45 min', price: '₹6,499' },
 ];
 
 const PRACTITIONERS = [

@@ -139,7 +139,7 @@ export default {
   'services.individual.title': 'Individual Wellness',
   'services.individual.desc':
     'Personalized holistic assessment with in-person energy scan and AI-driven recommendations.',
-  'services.individual.amount': '$149',
+  'services.individual.amount': '₹12,499',
   'services.individual.priceNote': '/assessment',
   'services.individual.cta': 'Start Assessment',
   'services.org.badge': 'Most Popular',

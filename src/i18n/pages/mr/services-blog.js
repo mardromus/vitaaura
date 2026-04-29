@@ -8,7 +8,7 @@ export default {
   'services.individual.title': 'वैयक्तिक आरोग्य',
   'services.individual.desc':
     'वैयक्तिक समग्र मूल्यांकन, व्यक्तिगत ऊर्जा स्कॅन आणि AI शिफारसी.',
-  'services.individual.amount': '$149',
+  'services.individual.amount': '₹12,499',
   'services.individual.priceNote': '/मूल्यांकन',
   'services.individual.cta': 'मूल्यांकन सुरू करा',
   'services.org.badge': 'सर्वाधिक लोकप्रिय',
